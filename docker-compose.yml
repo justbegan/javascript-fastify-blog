@@ -1,0 +1,12 @@
+services:
+  app:
+    image: burning31burning31/javascript-fastify-blog
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    command: ["make", "test"]
+    ports:
+      - 3000:3000
+    environment:
+      - NODE_ENV=production
+      - PORT=3000

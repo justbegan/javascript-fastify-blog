@@ -1,0 +1,19 @@
+FROM node:26
+
+RUN npm install -g pnpm@12.6.0
+
+WORKDIR /app
+
+# Важно для кеширования слоев. pnpm-workspace.yaml разрешает
+# сборку esbuild, без него не соберутся ассеты
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+
+EXPOSE 8080
+ENV NODE_ENV=production
+RUN make build
+
+CMD make start
