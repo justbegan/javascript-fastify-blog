@@ -1,0 +1,37 @@
+name: Push
+
+on:
+  push:
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Run tests
+        run: make ci
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push
+        id: docker_build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.production
+          push: true
+          tags: |
+            burning31burning31/javascript-fastify-blog:latest
+            burning31burning31/javascript-fastify-blog:${{ github.sha }}
+
+      - name: Publish digest
+        run: echo "${{ steps.docker_build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"

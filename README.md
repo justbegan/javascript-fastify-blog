@@ -1,6 +1,7 @@
 # JS Fastify Blog
 
 [![Node CI](https://github.com/hexlet-components/js-fastify-blog/actions/workflows/nodeci.yml/badge.svg)](https://github.com/hexlet-components/js-fastify-blog/actions/workflows/nodeci.yml)
+[![Push](https://github.com/justbegan/javascript-fastify-blog/actions/workflows/push.yml/badge.svg)](https://github.com/justbegan/javascript-fastify-blog/actions/workflows/push.yml)
 
 ## Зачем это нужно
 

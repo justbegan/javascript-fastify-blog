@@ -30,3 +30,6 @@ lint-fix:
 
 test:
 	NODE_ENV=test pnpm --silent test
+
+ci:
+	docker compose -f docker-compose.yml up --build --abort-on-container-exit --exit-code-from app
