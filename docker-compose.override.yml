@@ -8,4 +8,25 @@ services:
       - "8080:8080"
     volumes:
       - .:/app
-    command: ["make", "dev"]
+      - node_modules:/app/node_modules
+    # Зависимости и сборка стилей выполняются в контейнере: на хосте нет node_modules и dist.
+    command: ["sh", "-c", "pnpm install --frozen-lockfile && make build && exec make dev"]
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Каталог с Caddyfile монтируется в /etc/caddy, как в документации образа.
+      # Сам файл в /etc/caddy/Caddyfile не монтируют: правка меняет inode, и reload его не видит.
+      - ./services/caddy:/etc/caddy
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  caddy_config:
+  node_modules:

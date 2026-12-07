@@ -1,3 +1,6 @@
+up: .env
+	docker compose up -d --build
+
 setup: install build
 
 install:
@@ -8,6 +11,15 @@ build:
 
 prepare-env:
 	cp -n .env.example .env
+
+# .env не копируется из .env.example: там DATABASE_URL указывает на localhost
+# и перекрывает DATABASE_HOST, из-за чего контейнер не идёт в сервис db.
+.env:
+	printf '%s\n' \
+		'DATABASE_HOST=db' \
+		'DATABASE_NAME=postgres' \
+		'DATABASE_USERNAME=postgres' \
+		'DATABASE_PASSWORD=password' > $@
 
 start:
 	NODE_ENV=production pnpm run start
@@ -31,5 +43,8 @@ lint-fix:
 test:
 	NODE_ENV=test pnpm --silent test
 
-ci:
-	docker compose -f docker-compose.yml up --build --abort-on-container-exit --exit-code-from app
+ci: .env
+	docker compose -p blog-test -f docker-compose.yml up --build --abort-on-container-exit --exit-code-from app; \
+	status=$$?; \
+	docker compose -p blog-test -f docker-compose.yml down -v; \
+	exit $$status

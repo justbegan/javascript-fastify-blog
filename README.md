@@ -7,14 +7,39 @@
 
 Блог на [Fastify](https://fastify.dev/): статьи, формы, серверный рендеринг шаблонов, база через ORM, локализация.
 
-Служит примером приложения, которое больше одного файла с маршрутами, и используется курсами про докер, Vagrant и деплой как то, что нужно упаковать и развернуть. База одна, PostgreSQL: локально её роль играет PGlite, тот же postgres, собранный в WebAssembly и живущий внутри процесса, а на деплое указывается настоящий сервер.
+Служит примером приложения, которое больше одного файла с маршрутами, и используется курсами про докер, Vagrant и деплой как то, что нужно упаковать и развернуть. База одна, PostgreSQL. В Docker Compose её поднимает сервис `db`. Без `DATABASE_HOST` и `DATABASE_URL` процесс запускает PGlite, тот же postgres в WebAssembly.
+
+## Запуск
+
+Нужны Docker и Docker Compose. Node.js и зависимости на хост ставить не нужно.
+
+```bash
+make up
+```
+
+Откройте [https://localhost](https://localhost). `http://localhost` перенаправляется на HTTPS. Сертификат самоподписной, его выпускает Caddy.
+
+`make up` создаёт `.env` (его нет в репозитории) и запускает Caddy, приложение и PostgreSQL. В `.env` нет `DATABASE_URL`: эта переменная перекрывает остальные и уводила бы приложение на `localhost` внутри контейнера.
+
+## Образ
+
+Образ на Docker Hub: `burning31burning31/javascript-fastify-blog`.
+
+Workflow Push после успешных тестов публикует два тега одного образа: `latest` и полный SHA коммита. Тег-коммит и есть коммит, из которого собран образ. Digest тега совпадает со строкой в сводке этого запуска:
+
+```bash
+docker buildx imagetools inspect burning31burning31/javascript-fastify-blog:latest
+docker buildx imagetools inspect burning31burning31/javascript-fastify-blog:<полный SHA коммита>
+```
 
 ## Requirement
 
-- NodeJS v26
-- PostgreSQL — только для деплоя, локально не нужен
+- Docker и Docker Compose — чтобы открыть блог на https://localhost
+- NodeJS v26 — только для запуска без Docker
 
 ## Commands
+
+Без Docker, с зависимостями на хосте:
 
 ```bash
 make install
@@ -23,9 +48,11 @@ make dev
 
 ## Database
 
-The application runs on PGlite by default, so `make install && make dev` needs nothing else installed. The database lives in the `database/` directory, migrations are applied at startup.
+`make up` пишет `.env` для Docker Compose: хост `db`, пользователь `postgres`, пароль `password`. Файла `.env.example` для этого не копируйте: в нём задан `DATABASE_URL` на `localhost`, и он перекрывает остальные переменные.
 
-To use a PostgreSQL server, point the app at it, either with `DATABASE_URL` or with the separate variables below.
+Без `DATABASE_HOST` и `DATABASE_URL` приложение поднимает PGlite и пишет данные в `database/`. В Docker Compose этот каталог появляться не должен: данные лежат в томе PostgreSQL.
+
+Чтобы говорить с PostgreSQL на хосте, а не в Compose, создайте `.env` из примера и поправьте адрес:
 
 ```bash
 make prepare-env    # creates .env from .env.example
