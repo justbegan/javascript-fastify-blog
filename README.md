@@ -9,32 +9,44 @@
 
 Служит примером приложения, которое больше одного файла с маршрутами, и используется курсами про докер, Vagrant и деплой как то, что нужно упаковать и развернуть. База одна, PostgreSQL. В Docker Compose её поднимает сервис `db`. Без `DATABASE_HOST` и `DATABASE_URL` процесс запускает PGlite, тот же postgres в WebAssembly.
 
-## Запуск
+## Требования
 
-Нужны Docker и Docker Compose. Node.js и зависимости на хост ставить не нужно.
+- Docker
+- Docker Compose версии 2. Команда называется `docker compose`. Утилита `docker-compose` с дефисом не используется
+- Node.js на хост ставить не нужно: зависимости ставятся внутри контейнера
+
+## Запуск приложения
 
 ```bash
+make prepare
 make up
 ```
 
+`make prepare` создаёт `.env` с параметрами PostgreSQL. В нём нет `DATABASE_URL`: эта переменная перекрывает остальные и уводила бы приложение на `localhost` внутри контейнера. `make up` тоже вызывает подготовку, если `.env` ещё нет, собирает образы и запускает Caddy, приложение и базу.
+
 Откройте [https://localhost](https://localhost). `http://localhost` перенаправляется на HTTPS. Сертификат самоподписной, его выпускает Caddy.
 
-`make up` создаёт `.env` (его нет в репозитории) и запускает Caddy, приложение и PostgreSQL. В `.env` нет `DATABASE_URL`: эта переменная перекрывает остальные и уводила бы приложение на `localhost` внутри контейнера.
+## Тесты
+
+```bash
+make ci
+```
+
+Подготовка и тесты идут внутри Docker, в отдельном проекте Compose `blog-test` со своим томом базы. Записи в базе разработки от этого не меняются. Код завершения `make ci` равен коду тестов: упавший тест останавливает публикацию образа.
 
 ## Образ
 
-Образ на Docker Hub: `burning31burning31/javascript-fastify-blog`.
+Образ на Docker Hub: [`burning31burning31/javascript-fastify-blog`](https://hub.docker.com/r/burning31burning31/javascript-fastify-blog).
 
 Workflow Push после успешных тестов публикует два тега одного образа: `latest` и полный SHA коммита. Тег-коммит и есть коммит, из которого собран образ. Digest тега совпадает со строкой в сводке этого запуска:
 
 ```bash
-docker buildx imagetools inspect burning31burning31/javascript-fastify-blog:latest
 docker buildx imagetools inspect burning31burning31/javascript-fastify-blog:<полный SHA коммита>
 ```
 
 ## Requirement
 
-- Docker и Docker Compose — чтобы открыть блог на https://localhost
+- Docker и Docker Compose 2 — чтобы открыть блог на https://localhost
 - NodeJS v26 — только для запуска без Docker
 
 ## Commands

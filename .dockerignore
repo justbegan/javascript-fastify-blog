@@ -1,5 +1,16 @@
 node_modules
 dist
 .git
+.github
 database
 .env
+tmp
+temp
+coverage
+.idea
+.vscode
+services
+docker-compose.yml
+docker-compose.override.yml
+*.md
+*.log

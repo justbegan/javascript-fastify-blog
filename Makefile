@@ -1,4 +1,6 @@
-up: .env
+prepare: .env
+
+up: prepare
 	docker compose up -d --build
 
 setup: install build
